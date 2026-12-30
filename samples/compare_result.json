@@ -1,0 +1,164 @@
+[
+  {
+    "reference_file": "HYR44-43-23BB.stp",
+    "rack_u": 1,
+    "depth_mm": 231.0,
+    "feet_offset_mm": 5.6,
+    "reference": {
+      "bbox": [
+        482.6,
+        44.0,
+        231.0
+      ],
+      "solids": 42,
+      "valid_solids": 42,
+      "volume_mm3": null
+    },
+    "ours": {
+      "solids": 1,
+      "valid_solids": 1,
+      "bbox": [
+        482.6,
+        43.65,
+        231.0
+      ],
+      "volume_mm3": 238586.6
+    },
+    "comparison": {
+      "tolerance_mm": 1.0,
+      "checks": [
+        {
+          "dim": "width",
+          "ref": 482.6,
+          "ours": 482.6,
+          "delta": 0.0,
+          "ok": true
+        },
+        {
+          "dim": "height",
+          "ref": 44.0,
+          "ours": 43.65,
+          "delta": -0.35,
+          "ok": true
+        },
+        {
+          "dim": "depth",
+          "ref": 231.0,
+          "ours": 231.0,
+          "delta": 0.0,
+          "ok": true
+        }
+      ],
+      "all_within_tol": true,
+      "note": "包络尺寸比对通过不代表结构拓扑一致（型材拼装 vs 一体折弯钣金）"
+    }
+  },
+  {
+    "reference_file": "HYR88-43-33BB.stp",
+    "rack_u": 2,
+    "depth_mm": 330.0,
+    "feet_offset_mm": 5.6,
+    "reference": {
+      "bbox": [
+        482.6,
+        88.0,
+        330.0
+      ],
+      "solids": 42,
+      "valid_solids": 42,
+      "volume_mm3": null
+    },
+    "ours": {
+      "solids": 1,
+      "valid_solids": 1,
+      "bbox": [
+        482.6,
+        88.1,
+        330.0
+      ],
+      "volume_mm3": 414129.1
+    },
+    "comparison": {
+      "tolerance_mm": 1.0,
+      "checks": [
+        {
+          "dim": "width",
+          "ref": 482.6,
+          "ours": 482.6,
+          "delta": 0.0,
+          "ok": true
+        },
+        {
+          "dim": "height",
+          "ref": 88.0,
+          "ours": 88.1,
+          "delta": 0.1,
+          "ok": true
+        },
+        {
+          "dim": "depth",
+          "ref": 330.0,
+          "ours": 330.0,
+          "delta": 0.0,
+          "ok": true
+        }
+      ],
+      "all_within_tol": true,
+      "note": "包络尺寸比对通过不代表结构拓扑一致（型材拼装 vs 一体折弯钣金）"
+    }
+  },
+  {
+    "reference_file": "HYR177-43-23BB.stp",
+    "rack_u": 4,
+    "depth_mm": 231.0,
+    "feet_offset_mm": 5.6,
+    "reference": {
+      "bbox": [
+        482.6,
+        177.0,
+        231.0
+      ],
+      "solids": 42,
+      "valid_solids": 42,
+      "volume_mm3": null
+    },
+    "ours": {
+      "solids": 1,
+      "valid_solids": 1,
+      "bbox": [
+        482.6,
+        177.0,
+        231.0
+      ],
+      "volume_mm3": 498164.3
+    },
+    "comparison": {
+      "tolerance_mm": 1.0,
+      "checks": [
+        {
+          "dim": "width",
+          "ref": 482.6,
+          "ours": 482.6,
+          "delta": 0.0,
+          "ok": true
+        },
+        {
+          "dim": "height",
+          "ref": 177.0,
+          "ours": 177.0,
+          "delta": 0.0,
+          "ok": true
+        },
+        {
+          "dim": "depth",
+          "ref": 231.0,
+          "ours": 231.0,
+          "delta": 0.0,
+          "ok": true
+        }
+      ],
+      "all_within_tol": true,
+      "note": "包络尺寸比对通过不代表结构拓扑一致（型材拼装 vs 一体折弯钣金）"
+    }
+  }
+]

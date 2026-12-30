@@ -1,0 +1,11 @@
+﻿编号,样本名称,类型,来源/渠道,链接,格式,规格,面板宽(mm),面板高(mm),主体宽(mm),板厚/材质,状态,备注
+S01,Takachi HYR44-43-23BB,厂商公开图纸,TAKACHI 官网,https://www.takachi-enclosure.com/assets/attachments/images/HYR44-43-23BB.stp,STP/DXF/PDF,1U×深231,482.6,44,430(主体)/386(内),铝合金型材,已下载已比对,STEP实测482.6×49.6×231(含5.6脚垫,42实体)；扣脚垫后与生成件差[-0.35mm高]
+S02,Takachi HYR88-43-33BB,厂商公开图纸,TAKACHI 官网,https://www.takachi-enclosure.com/assets/attachments/images/HYR88-43-33BB.stp,STP/DXF/PDF,2U×深330,482.6,88,430(主体)/386(内),铝合金型材,已下载已比对,STEP实测482.6×93.6×330(含5.6脚垫,42实体)；扣脚垫后与生成件差[+0.1mm高]；图2示5.6顶底板与8-M3安装孔
+S03,Takachi HYR177-43-23BB,厂商公开图纸,TAKACHI 官网,https://www.takachi-enclosure.com/assets/attachments/images/HYR177-43-23BB.stp,STP/DXF/PDF,4U×深231,482.6,177,430(主体)/386(内),铝合金型材,已下载已比对,STEP实测482.6×182.6×231(含5.6脚垫,42实体)；扣脚垫后与生成件包络完全一致
+S04,Metcase M6219435 Combimet 4U,厂商2D图纸,Metcase USA,https://www.metcaseusa.com/en/Combimet-19-/M6219435/M6219435.pdf,PDF,4U×深265,478.6,172.95,436.02,1.5mm铝/前面板3mm,已看PDF未入库,原图含禁止复制声明；仅取公开尺寸做规则校准
+S05,Metcase M5920025 Mettec 2U,厂商产品页,Metcase USA,https://metcaseusa.com/en/Mettec-19-/M5920025.htm,PDF/DWG,2U×深267.5,482.6,88,未标注,铝合金,待取图纸,IEC 60297-3 / DIN 41494
+S06,Hammond RM2U1908VBK,厂商尺寸摘录,Hammond / A5 IT,https://hammond-store.com/products/hammond-manufacturing-rm2u1908vbk-rack-mount-desktop-instrument-enclosure-vented/RM2U1908VBK,PDF/STEP,2U×深203,482.61,88.13,421.65,铝型材+1.6mm顶底,待取图纸,耳孔距466.10mm；通风孔φ4.32
+S07,Hammond RM5U1922VBK,厂商尺寸摘录,Hammond / A5 IT,https://hammond-store.com/products/hammond-manufacturing-rm5u1922vbk-rack-mount-desktop-instrument-enclosure-solid/RM5U1922VBK,PDF/STEP,5U×深558.78,482.61,221.49,421.65,铝型材+1.8mm顶底,待取图纸,耳孔距466.10mm；通风孔φ4.50@7.94
+S08,Rittal 电气机柜 CAD 下载,厂商CAD门户,Rittal,https://www.rittal.com/us_en/apps/drawing/,DXF/STEP,待定,482.6,待定,待定,冷轧钢板,待采集,按料号检索标准机柜与19英寸插箱
+S09,WSCAD Universe 控制柜数据集,厂商CAD门户,WSCAD,https://wscaduniverse.com/,DXF/STEP,待定,482.6,待定,待定,多厂商,待采集,457家厂商约220万条数据
+S10,招投标技术规格书（非标参数）,公开招投标,中国招标投标公共服务平台,https://cebpubservice.com/,PDF/技术规格书,待定,482.6,待定,待定,冷轧钢板,待采集,检索「19英寸 插箱 技术规格书」「钣金机箱 招标」
