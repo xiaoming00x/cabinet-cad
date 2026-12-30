@@ -110,11 +110,11 @@ def build_front_panel(p):
             y = u * p["u_pitch"] + off + p["panel_clearance"] / 2.0
             for x in (-half, half):
                 holes.append((x, y))
-    panel = (
-        panel.faces(">Z").workplane()
-        .pushPoints(holes)
-        .hole(p["mount_hole_d"])
-    )
+    wp = panel.faces(">Z").workplane().pushPoints(holes)
+    if p.get("mount_hole_style", "round") == "slot":
+        panel = wp.slot2D(p["slot_length"], p["slot_width"], angle=90).cutThruAll()
+    else:
+        panel = wp.hole(p["mount_hole_d"])
     return panel, holes
 
 
@@ -219,7 +219,9 @@ def export_bom(p, path, mount_holes, vent_holes):
          round(panel_area * t * rho, 4)],
         ["03", "后盖板", p["material"], f"{W-2*t:.1f}x{H-t:.2f}xt{t}", 1,
          round(cover_area * t * rho, 4)],
-        ["04", "M6 卡式螺母", "碳钢镀锌", "适配 φ6.6 安装孔", len(mount_holes), 0.002],
+        ["04", "M6 卡式螺母", "碳钢镀锌",
+         (f"适配 {p['slot_width']:g}×{p['slot_length']:g} 腰形槽" if p.get("mount_hole_style") == "slot"
+          else f"适配 φ{p['mount_hole_d']:g} 安装孔"), len(mount_holes), 0.002],
     ]
     with open(path, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)

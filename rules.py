@@ -56,10 +56,21 @@ def evaluate(p, vent_holes=0, mount_holes=0, mass_kg=0.0):
                        f"rack_u={p['rack_u']} (已校验区间 1U–6U)",
                        "超过 6U 需复核立柱承重与增益刚度"))
     hole_spacing = p["hole_center_spacing"]
+    tol = p.get("hole_center_tol", 0.4)
     rules.append(_rule("R04", "安装孔中心距与非累积公差", "ERROR", std + " / EIA-310",
-                       abs(hole_spacing - 465.1) <= 0.4,
-                       f"孔距={hole_spacing:.3f} mm，偏差={abs(hole_spacing-465.1):.3f} mm (≤0.4)",
+                       abs(hole_spacing - 465.1) <= tol,
+                       f"孔距={hole_spacing:.3f} mm，偏差={abs(hole_spacing-465.1):.3f} mm (项目约定≤{tol})",
                        "取 465.1 mm 并以同一基准边非累积标注"))
+    rules.append(_rule("R16", "主体宽度与机柜导轨方式匹配", "ERROR", "IEC 60297 / EIA-310 机箱包络",
+                       W <= (444.5 if p.get("mount_mode", "fixed") == "slide_rail" else 447.68),
+                       f"主体宽={W:.2f} mm，{p.get('mount_mode','fixed')} 模式上限="
+                       f"{'444.50 (滑轨)' if p.get('mount_mode','fixed')=='slide_rail' else '447.68 (固定安装)'} mm",
+                       "减小 flange_width 或改用独立挂耳，避免与滑轨/立柱干涉"))
+    rules.append(_rule("R17", "M6 安装孔形式与机柜立柱兼容", "WARN", "EIA-310 / 机柜安装实践",
+                       p.get("mount_hole_style", "round") == "slot" or p["mount_hole_d"] >= 7.0,
+                       f"孔形式={p.get('mount_hole_style','round')}，"
+                       f"孔径={p['mount_hole_d']:.2f} mm（推荐 7.0×11.0 腰形槽或 φ7.14 通孔）",
+                       "方孔立柱配卡式螺母时改用腰形槽，吸收机柜导轨公差"))
     offs = p["u_hole_offsets"]
     gaps = [b - a for a, b in zip(offs, offs[1:])] + [p["u_pitch"] + offs[0] - offs[-1]]
     rules.append(_rule("R05", "每U三孔制节距", "WARN", "IEC 60297-3-100 / EIA-310",

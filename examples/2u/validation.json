@@ -30,7 +30,7 @@
     "sheet": "A3",
     "bd": 2.6542038239268706
   },
-  "estimated_mass_kg": 2.9416,
+  "estimated_mass_kg": 2.9408,
   "rules": [
     {
       "id": "R01",
@@ -61,7 +61,23 @@
       "name": "安装孔中心距与非累积公差",
       "severity": "PASS",
       "standard": "GB/T 19520.16-2015 (IEC 60297-3-100:2008) / EIA-310",
-      "detail": "孔距=465.100 mm，偏差=0.000 mm (≤0.4)",
+      "detail": "孔距=465.100 mm，偏差=0.000 mm (项目约定≤0.4)",
+      "fix": ""
+    },
+    {
+      "id": "R16",
+      "name": "主体宽度与机柜导轨方式匹配",
+      "severity": "PASS",
+      "standard": "IEC 60297 / EIA-310 机箱包络",
+      "detail": "主体宽=447.40 mm，fixed 模式上限=447.68 (固定安装) mm",
+      "fix": ""
+    },
+    {
+      "id": "R17",
+      "name": "M6 安装孔形式与机柜立柱兼容",
+      "severity": "PASS",
+      "standard": "EIA-310 / 机柜安装实践",
+      "detail": "孔形式=slot，孔径=7.14 mm（推荐 7.0×11.0 腰形槽或 φ7.14 通孔）",
       "fix": ""
     },
     {
@@ -141,7 +157,7 @@
       "name": "建模输出完整性",
       "severity": "PASS",
       "standard": "参数化链路",
-      "detail": "安装孔=12, 通风孔=210, 估算总重=2.9416 kg",
+      "detail": "安装孔=12, 通风孔=210, 估算总重=2.9408 kg",
       "fix": ""
     },
     {
@@ -156,7 +172,7 @@
   "summary": {
     "ERROR": 0,
     "WARN": 0,
-    "PASS": 15,
+    "PASS": 17,
     "INFO": 0
   },
   "series_1U_6U": [

@@ -158,7 +158,10 @@ def build_drawing_dxf(p, dxf_path, pdf_path=None):
         "技术要求：",
         "1. 未注线性尺寸公差 GB/T 1804-m；未注形位公差 GB/T 1184-K。",
         "2. 折弯角度 ±0.5°；展开尺寸 ±0.3 mm；孔位以同一基准非累积标注 ±0.4 mm。",
-        f"3. 安装孔按 {p['standard']} 复核后下料，孔径 φ{p['mount_hole_d']:g} 适配 M6 卡式螺母。",
+        f"3. 安装孔按 {p['standard']} 复核后下料；"
+        + (f"腰形槽 {p['slot_width']:g}×{p['slot_length']:g} 适配 M6 卡式螺母（{p.get('mount_mode','fixed')} 安装）。"
+           if p.get("mount_hole_style") == "slot" else
+           f"通孔 φ{p['mount_hole_d']:g} 适配 M6，孔距公差 ±{p.get('hole_center_tol',0.4):g} 非累积。"),
         "4. 全部冲裁边缘去毛刺、锐边倒钝；折弯处不得压伤、起皱。",
         f"5. 表面处理：{p.get('finish', '电解镀锌/静电喷粉，按订单要求')}。",
         "6. 本图为 1:2 工程图；数控下料请使用 1:1 的 u_channel_flat.dxf。",

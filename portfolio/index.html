@@ -33,7 +33,7 @@ ul{margin:6px 0 0;padding-left:18px;color:var(--muted)}li{margin-bottom:6px}
 <h1>19 英寸插箱参数化 CAD 工具链</h1>
 <p class="sub">面向中小仪器仪表 / 通信 / 工控机箱厂 · 从参数表到可制造文件的一条链 · 个人独立作品</p>
 <div class="grid">
-<div class="card"><div class="metric">15 <small>条</small></div><div class="label">可执行标准与 DFM 规则</div></div>
+<div class="card"><div class="metric">17 <small>条</small></div><div class="label">可执行标准与 DFM 规则</div></div>
 <div class="card"><div class="metric">1U–6U</div><div class="label">全系列参数化覆盖</div></div>
 <div class="card"><div class="metric">7 <small>类</small></div><div class="label">STEP / DXF / PDF / BOM / 校验输出</div></div>
 <div class="card"><div class="metric ok">0 ERROR</div><div class="label">标准参数集规则校验结果</div></div>
@@ -67,12 +67,13 @@ ul{margin:6px 0 0;padding-left:18px;color:var(--muted)}li{margin-bottom:6px}
 
 <div class="two">
 <div>
-<h2>规则库覆盖（rules.py）</h2>
+<h2>规则库覆盖（rules.py，17 条）</h2>
 <ul>
 <li><span class="tag">标准</span>482.6mm 基准宽、44.45mm U 节距、465.1mm 孔距 ±0.4 非累积、每 U 三孔制</li>
 <li><span class="tag">折弯</span>内 R 按材质分级（SECC ≥1.0t / 铝 ≥1.5t）、最小翻边 ≥4t、BA/BD 展开自洽</li>
 <li><span class="tag">冲裁</span>孔边距 ≥2t、孔至折弯切线 ≥2t、孔桥 ≥max(2t,3mm)、最小冲孔径</li>
 <li><span class="tag">下料</span>标准板幅适配与拼板提示</li>
+<li><span class="tag">机柜</span>滑轨/固定安装主体宽度包络（444.5 / 447.68 mm）、M6 腰形槽 7×11 兼容</li>
 </ul>
 <p class="sub">每条规则带 severity、标准出处与修复建议；已用 4 类故意缺陷验证拦截有效。</p>
 </div>
