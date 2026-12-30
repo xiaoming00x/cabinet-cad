@@ -1,0 +1,76 @@
+# -*- coding: utf-8 -*-
+"""FreeCAD macro: generate 19-inch subrack STEP/DXF/BOM via external generator.py
+and load the resulting solids into a FreeCAD document.
+
+Why call an external Python process: FreeCAD's bundled Python does not ship
+CadQuery/OCP. Keeping CadQuery in the user's system Python avoids fighting two
+OCCT builds. Set env CABINET_CAD_PYTHON to the interpreter that has cadquery.
+
+Usage: FreeCAD -> Macro -> Macros... -> CabinetGen.FCMacro -> Execute
+"""
+
+import json
+import os
+import subprocess
+
+import FreeCAD as App
+import FreeCADGui as Gui
+import Part
+
+PROJECT_DIR = os.environ.get("CABINET_CAD_DIR", os.path.dirname(os.path.abspath(__file__)))
+PY_EXE = os.environ.get("CABINET_CAD_PYTHON", "python")
+PARAMS = os.path.join(PROJECT_DIR, "params.json")
+OUT_DIR = os.path.join(PROJECT_DIR, "out")
+
+
+def run():
+    if not os.path.isfile(PARAMS):
+        App.Console.PrintError("CabinetGen: params.json not found: %s\n" % PARAMS)
+        return
+    os.makedirs(OUT_DIR, exist_ok=True)
+    cmd = [PY_EXE, os.path.join(PROJECT_DIR, "generator.py"),
+           "--params", PARAMS, "--out", OUT_DIR]
+    App.Console.PrintMessage("CabinetGen: running %s\n" % " ".join(cmd))
+    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8")
+    if proc.returncode != 0:
+        App.Console.PrintError("CabinetGen failed:\n%s\n%s\n" % (proc.stdout, proc.stderr))
+        return
+
+    report = json.load(open(os.path.join(OUT_DIR, "validation.json"), encoding="utf-8"))
+    doc = App.newDocument("CabinetGen_" + report["part_name"])
+    parts = [
+        ("UChannel", "u_channel.step", "U型机箱主体"),
+        ("FrontPanel", "front_panel.step", "19英寸前面板"),
+        ("Assembly", "assembly.step", "总成（参考）"),
+    ]
+    for name, fname, label in parts:
+        path = os.path.join(OUT_DIR, fname)
+        if not os.path.isfile(path):
+            continue
+        obj = doc.addObject("Part::Feature", name)
+        obj.Label = label
+        obj.Shape = Part.read(path)
+        obj.addProperty("App::PropertyString", "Standard", "CabinetGen")
+        obj.Standard = report["standard"]
+        obj.addProperty("App::PropertyString", "Validation", "CabinetGen")
+        obj.Validation = "ERROR=%d WARN=%d" % (
+            report["summary"]["ERROR"], report["summary"]["WARN"])
+        if name != "Assembly":
+            obj.ViewObject.Visibility = True
+
+    sheet = doc.addObject("Spreadsheet::Sheet", "Params")
+    for i, (k, v) in enumerate(report["geometry"].items()):
+        sheet.set("A%d" % (i + 1), k)
+        sheet.set("B%d" % (i + 1), str(v))
+    doc.recompute()
+    Gui.activeDocument().activeView().viewAxonometric()
+    Gui.SendMsgToActiveView("ViewFit")
+    doc.saveAs(os.path.join(OUT_DIR, "CabinetGen.FCStd"))
+    App.Console.PrintMessage(
+        "CabinetGen: loaded %d parts, unfolded=%.2f mm, mass=%.4f kg, ERROR=%d\n"
+        % (len(parts), report["geometry"]["unfolded"], report["estimated_mass_kg"],
+           report["summary"]["ERROR"])
+    )
+
+
+run()

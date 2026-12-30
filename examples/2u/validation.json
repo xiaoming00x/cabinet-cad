@@ -1,0 +1,214 @@
+{
+  "part_name": "19IN-SUBRACK-2U-280",
+  "standard": "GB/T 19520.16-2015 (IEC 60297-3-100:2008)",
+  "mount_holes": 12,
+  "vent_holes": 210,
+  "geometry": {
+    "t": 1.5,
+    "r": 1.5,
+    "R": 3.0,
+    "W": 447.40000000000003,
+    "H": 88.10000000000001,
+    "D": 280.0,
+    "BA": 3.3457961760731294,
+    "BD": 2.6542038239268706,
+    "side_flat": 85.10000000000001,
+    "bottom_flat": 441.40000000000003,
+    "unfolded": 618.2915923521463
+  },
+  "flat_pattern": {
+    "ba_90deg": 3.3457961760731294,
+    "side_flat": 85.10000000000001,
+    "bottom_flat": 441.40000000000003,
+    "unfolded_width": 618.2915923521463,
+    "vent_holes_projected": 210
+  },
+  "engineering_drawing": {
+    "bend_lines": 2,
+    "vent_holes": 210,
+    "scale": "1:2",
+    "sheet": "A3",
+    "bd": 2.6542038239268706
+  },
+  "estimated_mass_kg": 2.9416,
+  "rules": [
+    {
+      "id": "R01",
+      "name": "19英寸面板基准宽",
+      "severity": "PASS",
+      "standard": "GB/T 19520.16-2015 (IEC 60297-3-100:2008)",
+      "detail": "panel_width=482.600 mm (基准 482.6)",
+      "fix": ""
+    },
+    {
+      "id": "R02",
+      "name": "U 节距",
+      "severity": "PASS",
+      "standard": "GB/T 19520.16-2015 (IEC 60297-3-100:2008)",
+      "detail": "u_pitch=44.450 mm (基准 44.45)",
+      "fix": ""
+    },
+    {
+      "id": "R03",
+      "name": "机架 U 数覆盖",
+      "severity": "PASS",
+      "standard": "本工具支持范围",
+      "detail": "rack_u=2 (已校验区间 1U–6U)",
+      "fix": ""
+    },
+    {
+      "id": "R04",
+      "name": "安装孔中心距与非累积公差",
+      "severity": "PASS",
+      "standard": "GB/T 19520.16-2015 (IEC 60297-3-100:2008) / EIA-310",
+      "detail": "孔距=465.100 mm，偏差=0.000 mm (≤0.4)",
+      "fix": ""
+    },
+    {
+      "id": "R05",
+      "name": "每U三孔制节距",
+      "severity": "PASS",
+      "standard": "IEC 60297-3-100 / EIA-310",
+      "detail": "U内孔距=[15.875, 15.875, 12.7] (典型 15.875/15.875/12.7)",
+      "fix": ""
+    },
+    {
+      "id": "R06",
+      "name": "安装孔边距 ≥ 2t",
+      "severity": "PASS",
+      "standard": "钣金冲裁通用 DFM",
+      "detail": "边距=8.750 mm, 2t=3.000 mm",
+      "fix": ""
+    },
+    {
+      "id": "R07",
+      "name": "内弯半径与材质匹配",
+      "severity": "PASS",
+      "standard": "折弯工艺 DFM",
+      "detail": "内R=1.500 mm, t=1.500 mm, SECC 建议 R≥1.500 mm",
+      "fix": ""
+    },
+    {
+      "id": "R08",
+      "name": "最小翻边高度 ≥ 4t",
+      "severity": "PASS",
+      "standard": "折弯工艺 DFM",
+      "detail": "翻边高 H=88.100 mm, 4t=6.000 mm",
+      "fix": ""
+    },
+    {
+      "id": "R09",
+      "name": "通风孔边至折弯切线 ≥ 2t",
+      "severity": "PASS",
+      "standard": "钣金 DFM",
+      "detail": "孔边距折弯切线=12.000 mm, 2t=3.000 mm",
+      "fix": ""
+    },
+    {
+      "id": "R10",
+      "name": "最小冲孔直径 ≥ t 且 ≥1.5mm",
+      "severity": "PASS",
+      "standard": "冲裁 DFM",
+      "detail": "通风孔径=6.000 mm, t=1.500 mm",
+      "fix": ""
+    },
+    {
+      "id": "R11",
+      "name": "孔桥宽度 ≥ max(2t, 3mm)",
+      "severity": "PASS",
+      "standard": "冲裁 DFM",
+      "detail": "孔桥=6.000 mm, 要求≥3.000 mm",
+      "fix": ""
+    },
+    {
+      "id": "R12",
+      "name": "展开宽适配标准板幅",
+      "severity": "PASS",
+      "standard": "下料排版",
+      "detail": "展开 618.29×280.00 mm, 板材 1250×2500 mm",
+      "fix": ""
+    },
+    {
+      "id": "R13",
+      "name": "BA/BD 与展开尺寸一致性",
+      "severity": "PASS",
+      "standard": "展开计算自洽",
+      "detail": "解析展开=618.2916, 外尺寸-BD法=618.2916, BD=2.6542",
+      "fix": ""
+    },
+    {
+      "id": "R14",
+      "name": "建模输出完整性",
+      "severity": "PASS",
+      "standard": "参数化链路",
+      "detail": "安装孔=12, 通风孔=210, 估算总重=2.9416 kg",
+      "fix": ""
+    },
+    {
+      "id": "R15",
+      "name": "未注公差与图样标注",
+      "severity": "PASS",
+      "standard": "GB/T 1804-m / GB/T 1184-K",
+      "detail": "线性未注公差 m 级；形位未注 K 级；折弯角 ±0.5°；孔位基准非累积 ±0.4 mm",
+      "fix": ""
+    }
+  ],
+  "summary": {
+    "ERROR": 0,
+    "WARN": 0,
+    "PASS": 15,
+    "INFO": 0
+  },
+  "series_1U_6U": [
+    {
+      "U": 1,
+      "panel_h_mm": 43.65,
+      "unfolded_w_mm": 529.39,
+      "fits_sheet": "YES",
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "U": 2,
+      "panel_h_mm": 88.1,
+      "unfolded_w_mm": 618.29,
+      "fits_sheet": "YES",
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "U": 3,
+      "panel_h_mm": 132.55,
+      "unfolded_w_mm": 707.19,
+      "fits_sheet": "YES",
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "U": 4,
+      "panel_h_mm": 177.0,
+      "unfolded_w_mm": 796.09,
+      "fits_sheet": "YES",
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "U": 5,
+      "panel_h_mm": 221.45,
+      "unfolded_w_mm": 884.99,
+      "fits_sheet": "YES",
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "U": 6,
+      "panel_h_mm": 265.9,
+      "unfolded_w_mm": 973.89,
+      "fits_sheet": "YES",
+      "errors": 0,
+      "warnings": 0
+    }
+  ],
+  "all_passed": true,
+  "disclaimer": "孔位参数仅作框架示范，量产前须以正式标准图样与客户图纸复核。"
+}

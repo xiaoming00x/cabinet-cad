@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19英寸插箱参数化 CAD 工具链 · 作品集</title>
+<style>
+:root{--bg:#12151a;--card:#1a1f27;--line:#2b323d;--fg:#e6eaf0;--muted:#98a3b3;--accent:#4da3ff;--ok:#3ecf8e;--warn:#f0b429;--err:#f46666;--mono:ui-monospace,Consolas,"Microsoft YaHei",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.65;font-size:14px}
+.wrap{max-width:1000px;margin:0 auto;padding:36px 24px 64px}
+h1{font-size:26px;font-weight:600;margin:0 0 8px}h2{font-size:17px;font-weight:600;margin:32px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+p{margin:0 0 12px;color:var(--muted)}.sub{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.metric{font-size:24px;font-weight:600;color:var(--accent);line-height:1.2}.metric small{font-size:12px;color:var(--muted);font-weight:400}
+.label{font-size:12px;color:var(--muted);margin-top:4px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+.node{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px}
+.arw{color:var(--accent);font-family:var(--mono)}
+pre{background:#0d1014;border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;font-family:var(--mono);font-size:12px;color:#cfd8e3;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}th{color:var(--muted);font-weight:500}
+code{font-family:var(--mono);background:#0d1014;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:12px}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:4px;background:rgba(77,163,255,.14);color:var(--accent);margin-right:6px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.err{color:var(--err)}
+img{width:100%;border:1px solid var(--line);border-radius:8px;display:block;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+ul{margin:6px 0 0;padding-left:18px;color:var(--muted)}li{margin-bottom:6px}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body><div class="wrap">
+<h1>19 英寸插箱参数化 CAD 工具链</h1>
+<p class="sub">面向中小仪器仪表 / 通信 / 工控机箱厂 · 从参数表到可制造文件的一条链 · 个人独立作品</p>
+<div class="grid">
+<div class="card"><div class="metric">15 <small>条</small></div><div class="label">可执行标准与 DFM 规则</div></div>
+<div class="card"><div class="metric">1U–6U</div><div class="label">全系列参数化覆盖</div></div>
+<div class="card"><div class="metric">7 <small>类</small></div><div class="label">STEP / DXF / PDF / BOM / 校验输出</div></div>
+<div class="card"><div class="metric ok">0 ERROR</div><div class="label">标准参数集规则校验结果</div></div>
+</div>
+
+<h2>解决什么问题</h2>
+<p>中小机箱厂接非标订单时，每改一次高度、深度、板厚或通风孔，都要人工重画三维、重新展开、改 BOM、改工程图，重复劳动多且容易漏改。本工具把 19 英寸机架标准（GB/T 19520.16-2015 / IEC 60297-3-100）与折弯、冲裁工艺规则编码为可执行程序，输入一张参数表，直接产出制造所需文件并自动校验。</p>
+<div class="flow">
+<span class="node">params.json</span><span class="arw">→</span>
+<span class="node">CadQuery / OCCT 建模</span><span class="arw">→</span>
+<span class="node">STEP 3D</span><span class="arw">→</span>
+<span class="node">1:1 展开 DXF</span><span class="arw">→</span>
+<span class="node">A3 工程图 PDF</span><span class="arw">→</span>
+<span class="node">BOM + 15 条 DFM 校验</span>
+</div>
+
+<h2>国标 A3 工程图（1:2，由 DXF 直接渲染）</h2>
+<img src="drawing_preview.png" alt="19英寸2U插箱U型主体A3展开工程图">
+<p class="sub" style="margin-top:8px">含 GB/T 14689 图框、GB/T 10609.1 标题栏、折弯参数表（BA / BD）、折弯方向与标注、GB/T 1804-m 与 GB/T 1184-K 未注公差、安装孔非累积基准 ±0.4 mm 说明。</p>
+
+<h2>1U–6U 全系列扫描（1250×2500 标准板幅）</h2>
+<table>
+<tr><th>规格</th><th>面板高 (mm)</th><th>展开宽 (mm)</th><th>单张板下料</th><th>ERROR</th><th>WARN</th></tr>
+<tr><td>1U</td><td>43.65</td><td>529.39</td><td class="ok">YES</td><td>0</td><td>0</td></tr>
+<tr><td>2U（默认）</td><td>88.10</td><td>618.29</td><td class="ok">YES</td><td>0</td><td>0</td></tr>
+<tr><td>3U</td><td>132.55</td><td>707.19</td><td class="ok">YES</td><td>0</td><td>0</td></tr>
+<tr><td>4U</td><td>177.00</td><td>796.09</td><td class="ok">YES</td><td>0</td><td>0</td></tr>
+<tr><td>5U</td><td>221.45</td><td>884.99</td><td class="ok">YES</td><td>0</td><td>0</td></tr>
+<tr><td>6U</td><td>265.90</td><td>973.89</td><td class="ok">YES</td><td>0</td><td>0</td></tr>
+</table>
+
+<div class="two">
+<div>
+<h2>规则库覆盖（rules.py）</h2>
+<ul>
+<li><span class="tag">标准</span>482.6mm 基准宽、44.45mm U 节距、465.1mm 孔距 ±0.4 非累积、每 U 三孔制</li>
+<li><span class="tag">折弯</span>内 R 按材质分级（SECC ≥1.0t / 铝 ≥1.5t）、最小翻边 ≥4t、BA/BD 展开自洽</li>
+<li><span class="tag">冲裁</span>孔边距 ≥2t、孔至折弯切线 ≥2t、孔桥 ≥max(2t,3mm)、最小冲孔径</li>
+<li><span class="tag">下料</span>标准板幅适配与拼板提示</li>
+</ul>
+<p class="sub">每条规则带 severity、标准出处与修复建议；已用 4 类故意缺陷验证拦截有效。</p>
+</div>
+<div>
+<h2>交付物与运行</h2>
+<ul>
+<li><code>u_channel.step</code> / <code>front_panel.step</code> / <code>assembly.step</code>（等厚折弯截面，实体有效）</li>
+<li><code>u_channel_flat.dxf</code>（1:1 下料，CUT / BEND 图层）</li>
+<li><code>u_channel_drawing.dxf</code> / <code>.pdf</code>（A3 1:2 工程图）</li>
+<li><code>bom.csv</code> / <code>validation.json</code></li>
+<li><code>CabinetGen.FCMacro</code>（FreeCAD 宏）、<code>zw3d_plugin/CabinetGen.cpp</code>（中望 3D 插件入口）</li>
+</ul>
+<pre>pip install -r requirements.txt
+python generator.py --params params.json --out out</pre>
+</div>
+</div>
+
+<h2>可服务的客户与公开触达</h2>
+<table>
+<tr><th>客户类型</th><th>典型痛点</th><th>切入产品</th></tr>
+<tr><td>中小钣金 / 机箱加工厂</td><td>非标订单报价慢、展开出错、BOM 漏改</td><td>参数化生成＋1:1 展开 DXF＋自动报价</td></tr>
+<tr><td>仪器 / 工控 / 通信设备厂</td><td>结构化工程师重复绘制 19 英寸插箱</td><td>企业标准件库＋设计规范规则定制</td></tr>
+<tr><td>机柜厂 / 系统集成商</td><td>托盘、盲板、支架等配件 SKU 繁多</td><td>配件配置器＋批量出图</td></tr>
+</table>
+<p class="sub">说明：孔位常量为框架示范，量产前须以正式标准图样与客户图纸逐条复核；本作品不采用任何前雇主或客户保密图纸。</p>
+</div></body></html>
