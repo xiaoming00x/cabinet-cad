@@ -59,9 +59,16 @@ def run():
             obj.ViewObject.Visibility = True
 
     sheet = doc.addObject("Spreadsheet::Sheet", "Params")
-    for i, (k, v) in enumerate(report["geometry"].items()):
-        sheet.set("A%d" % (i + 1), k)
-        sheet.set("B%d" % (i + 1), str(v))
+    row = 1
+    for k, v in report["geometry"].items():
+        sheet.set("A%d" % row, k)
+        sheet.set("B%d" % row, str(v))
+        row += 1
+    for k in ("k_factor", "k_factor_calibrated", "bend_method", "v_die_width", "bd_90deg"):
+        if k in report["flat_pattern"]:
+            sheet.set("A%d" % row, k)
+            sheet.set("B%d" % row, str(report["flat_pattern"][k]))
+            row += 1
     doc.recompute()
     Gui.activeDocument().activeView().viewAxonometric()
     Gui.SendMsgToActiveView("ViewFit")

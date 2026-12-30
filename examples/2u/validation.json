@@ -3,6 +3,7 @@
   "standard": "GB/T 19520.16-2015 (IEC 60297-3-100:2008)",
   "mount_holes": 12,
   "vent_holes": 210,
+  "front_cutouts": 47,
   "geometry": {
     "t": 1.5,
     "r": 1.5,
@@ -17,11 +18,23 @@
     "unfolded": 618.2915923521463
   },
   "flat_pattern": {
-    "ba_90deg": 3.3457961760731294,
+    "ba_90deg": 3.3458,
+    "bd_90deg": 2.6542,
+    "k_factor": 0.42,
+    "k_factor_calibrated": false,
+    "bend_method": "air_bending",
+    "v_die_width": 10.0,
     "side_flat": 85.10000000000001,
     "bottom_flat": 441.40000000000003,
     "unfolded_width": 618.2915923521463,
     "vent_holes_projected": 210
+  },
+  "front_panel_flat": {
+    "panel_w": 482.6,
+    "panel_h": 88.10000000000001,
+    "mount_holes": 12,
+    "cutout_count": 47,
+    "cutout_area_mm2": 5444.67
   },
   "engineering_drawing": {
     "bend_lines": 2,
@@ -30,7 +43,12 @@
     "sheet": "A3",
     "bd": 2.6542038239268706
   },
-  "estimated_mass_kg": 2.9408,
+  "front_panel_drawing": {
+    "cutouts": 47,
+    "scale": "1:2",
+    "sheet": "A3"
+  },
+  "estimated_mass_kg": 2.9259,
   "rules": [
     {
       "id": "R01",
@@ -157,7 +175,7 @@
       "name": "建模输出完整性",
       "severity": "PASS",
       "standard": "参数化链路",
-      "detail": "安装孔=12, 通风孔=210, 估算总重=2.9408 kg",
+      "detail": "安装孔=12, 通风孔=210, 估算总重=2.9259 kg",
       "fix": ""
     },
     {
@@ -167,12 +185,60 @@
       "standard": "GB/T 1804-m / GB/T 1184-K",
       "detail": "线性未注公差 m 级；形位未注 K 级；折弯角 ±0.5°；孔位基准非累积 ±0.4 mm",
       "fix": ""
+    },
+    {
+      "id": "R18",
+      "name": "K因子与折弯工艺匹配",
+      "severity": "PASS",
+      "standard": "samples/k_factor_calibration.md",
+      "detail": "工艺=air_bending, V=10mm, R/t=1.00, K=0.420 (该工艺建议 0.38~0.47), BD=2.6542 mm",
+      "fix": ""
+    },
+    {
+      "id": "R19",
+      "name": "工厂试弯标定状态",
+      "severity": "WARN",
+      "standard": "首件试弯闭环",
+      "detail": "当前 K=0.420 为公开数据交叉校准值，尚未做工厂试弯标定",
+      "fix": "用 samples/k_calibrate.py 生成 100x40 试弯条，实测后 --apply 回填"
+    },
+    {
+      "id": "R20",
+      "name": "前面板开孔距板边 ≥ 2t",
+      "severity": "PASS",
+      "standard": "冲裁 DFM",
+      "detail": "开孔数=47，最小边距=22.80 mm (要求≥3.00)",
+      "fix": ""
+    },
+    {
+      "id": "R21",
+      "name": "开孔与机柜安装孔安全间距 ≥ 2t",
+      "severity": "PASS",
+      "standard": "IEC 60297 / 冲裁 DFM",
+      "detail": "最小间距=13.55 mm (要求≥3.00 mm)",
+      "fix": ""
+    },
+    {
+      "id": "R22",
+      "name": "开孔间最小孔桥/筋宽 ≥ max(2t, 3mm)",
+      "severity": "PASS",
+      "standard": "冲裁 DFM",
+      "detail": "最小孔桥=3.00 mm (要求≥3.00 mm)",
+      "fix": ""
+    },
+    {
+      "id": "R23",
+      "name": "前面板开孔功能覆盖",
+      "severity": "PASS",
+      "standard": "前面板参数表",
+      "detail": "已启用: display_window, vent_array, handle, ground_stud, USB-A, RJ45, DB9；共计 47 处冲裁",
+      "fix": ""
     }
   ],
   "summary": {
     "ERROR": 0,
-    "WARN": 0,
-    "PASS": 17,
+    "WARN": 1,
+    "PASS": 22,
     "INFO": 0
   },
   "series_1U_6U": [
@@ -182,7 +248,7 @@
       "unfolded_w_mm": 529.39,
       "fits_sheet": "YES",
       "errors": 0,
-      "warnings": 0
+      "warnings": 1
     },
     {
       "U": 2,
@@ -190,7 +256,7 @@
       "unfolded_w_mm": 618.29,
       "fits_sheet": "YES",
       "errors": 0,
-      "warnings": 0
+      "warnings": 1
     },
     {
       "U": 3,
@@ -198,7 +264,7 @@
       "unfolded_w_mm": 707.19,
       "fits_sheet": "YES",
       "errors": 0,
-      "warnings": 0
+      "warnings": 1
     },
     {
       "U": 4,
@@ -206,7 +272,7 @@
       "unfolded_w_mm": 796.09,
       "fits_sheet": "YES",
       "errors": 0,
-      "warnings": 0
+      "warnings": 1
     },
     {
       "U": 5,
@@ -214,7 +280,7 @@
       "unfolded_w_mm": 884.99,
       "fits_sheet": "YES",
       "errors": 0,
-      "warnings": 0
+      "warnings": 1
     },
     {
       "U": 6,
@@ -222,7 +288,7 @@
       "unfolded_w_mm": 973.89,
       "fits_sheet": "YES",
       "errors": 0,
-      "warnings": 0
+      "warnings": 1
     }
   ],
   "all_passed": true,

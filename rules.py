@@ -37,7 +37,23 @@ def _rule(rid, name, severity, standard, ok, detail, fix=""):
     }
 
 
-def evaluate(p, vent_holes=0, mount_holes=0, mass_kg=0.0):
+def _bbox(f):
+    """Axis-aligned bounding box (x0, y0, x1, y1) in centered panel coordinates."""
+    if f["kind"] == "circle":
+        r = f["d"] / 2.0
+        return (f["x"] - r, f["y"] - r, f["x"] + r, f["y"] + r)
+    return (f["x"] - f["w"] / 2.0, f["y"] - f["h"] / 2.0,
+            f["x"] + f["w"] / 2.0, f["y"] + f["h"] / 2.0)
+
+
+def _gap(a, b):
+    """Minimum Euclidean gap between two axis-aligned boxes (0 if overlapping)."""
+    dx = max(a[0] - b[2], b[0] - a[2], 0.0)
+    dy = max(a[1] - b[3], b[1] - a[3], 0.0)
+    return math.hypot(dx, dy)
+
+
+def evaluate(p, vent_holes=0, mount_holes=0, mass_kg=0.0, front_features=None):
     g = derived(p)
     t, r, R, W, H, D = g["t"], g["r"], g["R"], g["W"], g["H"], g["D"]
     rules = []
@@ -122,6 +138,76 @@ def evaluate(p, vent_holes=0, mount_holes=0, mass_kg=0.0):
                        f"安装孔={mount_holes}, 通风孔={vent_holes}, 估算总重={mass_kg:.4f} kg"))
     rules.append(_rule("R15", "未注公差与图样标注", "INFO", "GB/T 1804-m / GB/T 1184-K",
                        True, "线性未注公差 m 级；形位未注 K 级；折弯角 ±0.5°；孔位基准非累积 ±0.4 mm"))
+
+    # K 因子与折弯工艺自洽（基于 samples/k_factor_sources.csv 实测标定）
+    k = p["k_factor"]
+    method = p.get("bend_method", "air_bending")
+    v_die = p.get("v_die_width", 10.0)
+    if method == "air_bending":
+        k_ok = 0.38 <= k <= 0.47
+        k_lo, k_hi = 0.38, 0.47
+    else:
+        k_ok = 0.28 <= k <= 0.38
+        k_lo, k_hi = 0.28, 0.38
+    rules.append(_rule("R18", "K因子与折弯工艺匹配", "WARN", "samples/k_factor_calibration.md",
+                       k_ok,
+                       f"工艺={method}, V={v_die:g}mm, R/t={r/t:.2f}, K={k:.3f} "
+                       f"(该工艺建议 {k_lo:.2f}~{k_hi:.2f}), BD={g['BD']:.4f} mm",
+                       f"核对实际下模与折弯方式；空气折弯参考 K≈0.42~0.45，DIN6935/压底参考 K≈0.325"))
+    rules.append(_rule("R19", "工厂试弯标定状态", "WARN", "首件试弯闭环",
+                       bool(p.get("k_factor_calibrated", False)),
+                       ("已录入工厂试弯实测 K" if p.get("k_factor_calibrated", False)
+                        else f"当前 K={k:.3f} 为公开数据交叉校准值，尚未做工厂试弯标定"),
+                       "用 samples/k_calibrate.py 生成 100x40 试弯条，实测后 --apply 回填"))
+
+    # Front-panel cutout DFM checks
+    if front_features is not None:
+        from front_panel import mount_hole_centers
+        half_w = p["panel_width"] / 2.0 - 2 * t
+        half_h = H / 2.0 - 2 * t
+        border_ok = True
+        worst_border = 1e9
+        for f in front_features:
+            x0, y0, x1, y1 = _bbox(f)
+            worst_border = min(worst_border, half_w - abs(x0), half_w - abs(x1),
+                               half_h - abs(y0), half_h - abs(y1))
+            if abs(x0) > half_w or abs(x1) > half_w or abs(y0) > half_h or abs(y1) > half_h:
+                border_ok = False
+        rules.append(_rule("R20", "前面板开孔距板边 ≥ 2t", "ERROR", "冲裁 DFM",
+                           border_ok,
+                           f"开孔数={len(front_features)}，最小边距={worst_border:.2f} mm (要求≥{2*t:.2f})",
+                           "内移或缩小开孔，避免冲裁撕裂与装配干涉"))
+
+        # Mounting slot / hole keep-out zone
+        mw = (p["slot_width"] if p.get("mount_hole_style") == "slot"
+              else p["mount_hole_d"]) / 2.0
+        mh = (p["slot_length"] if p.get("mount_hole_style") == "slot"
+              else p["mount_hole_d"]) / 2.0
+        mount_boxes = [(mx - mw, my - mh, mx + mw, my + mh)
+                       for mx, my in mount_hole_centers(p)]
+        min_mount_gap = min((_gap(_bbox(f), mb)
+                             for f in front_features for mb in mount_boxes), default=1e9)
+        rules.append(_rule("R21", "开孔与机柜安装孔安全间距 ≥ 2t", "ERROR", "IEC 60297 / 冲裁 DFM",
+                           min_mount_gap >= 2 * t,
+                           f"最小间距={min_mount_gap:.2f} mm (要求≥{2*t:.2f} mm)",
+                           "内移开孔，避免安装孔腰形槽与显示窗/接口孔连冲"))
+
+        boxes = [_bbox(f) for f in front_features]
+        bridge = max(2 * t, 3.0)
+        min_gap = min((_gap(boxes[i], boxes[j])
+                       for i in range(len(boxes)) for j in range(i + 1, len(boxes))),
+                      default=1e9)
+        rules.append(_rule("R22", "开孔间最小孔桥/筋宽 ≥ max(2t, 3mm)", "ERROR", "冲裁 DFM",
+                           min_gap >= bridge,
+                           f"最小孔桥={min_gap:.2f} mm (要求≥{bridge:.2f} mm)",
+                           "增大孔距或缩小孔径，防止面板冲裁后变形"))
+        cfg = p.get("front_panel_features", {})
+        groups = [k for k, v in cfg.items()
+                  if isinstance(v, dict) and v.get("enabled", False)]
+        groups += [pt.get("name", "PORT") for pt in cfg.get("ports", [])]
+        rules.append(_rule("R23", "前面板开孔功能覆盖", "INFO", "前面板参数表",
+                           bool(front_features),
+                           "已启用: " + ", ".join(groups) + f"；共计 {len(front_features)} 处冲裁"))
     return rules
 
 

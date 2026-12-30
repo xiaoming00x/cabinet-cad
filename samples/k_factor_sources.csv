@@ -1,0 +1,16 @@
+﻿id,source,url,evidence_grade,evidence_type,material,t_mm,r_mm,v_die_mm,angle_deg,k_reported,ba_mm,bd_mm,flat_or_legs_mm,k_backcalc,applies_to_our_case,notes
+K01,jchtrade 试弯反推算例,https://jchtrade.com/tools/sheet-metal-bend-allowance-calculator,A,实测试弯条,steel 1.5mm,1.5,1.5,未注明,90,,3.4000,2.6000,试条100.00 -> 外腿51.20+51.40,0.443,YES,BD=102.60-100.00=2.60; K=(3.40/(pi/2)-1.5)/1.5=0.443
+K02,jchtrade U型槽展开图算例,https://jchtrade.com/tools/sheet-metal-bend-allowance-calculator,B,公开展开图+折弯中心线,1.5mm cold-rolled steel,1.5,1.5,未注明,90,0.452,3.4212,2.5788,20x40x20外尺寸 -> 展开74.8424; 折弯线距端18.71,0.452,YES,Machinery's Handbook Y=0.71; 外/内/切线三种标注法收敛至74.8424
+K03,JS Precision 车间标定报告 JS-TR-2025-SM08,https://cncprotolabs.com/blog/precision-bending-custom-parts-dfm-k-factor-bend-allowance,A,实测表,SPCC,1.0,约1.33(V/6),8,90,0.445,,1.72,,0.445,PARTIAL,B D列与R≈V/6反算有0.15mm偏差; 与t=2.0的0.438共同指向SPCC空气折弯K≈0.44
+K04,JS Precision 车间标定报告 JS-TR-2025-SM08,https://cncprotolabs.com/blog/precision-bending-custom-parts-dfm-k-factor-bend-allowance,A,实测表,SPCC,2.0,约2.33(V/6),14,90,0.438,,3.46,,0.438,PARTIAL,与t=1.0同批标定; 同页3个BA/BD公式示例与K自相矛盾已剔除
+K05,BendUnfold K因子指南试弯算例,https://joshua-reinhard.de/bendunfold/en/guide/k-factor/,A,实测试弯条,steel 2mm,2.0,2.0,未注明,90,0.400,4.4000,3.6000,毛坯146.40 -> 外尺寸50x100,0.400,PARTIAL,同几何DIN6935给K=0.325/毛坯146.16; 实测比DIN长0.24mm
+K06,BendUnfold DIN 6935 U型槽展开图,https://bendunfold.com/en,B,公开展开图+折弯线链,DC01 cold-rolled steel,2.0,2.0,DIN6935,90,0.325,4.1626,3.8374,40x100x40外尺寸 -> 展开172.33; B1=38.08 B2=134.24,0.325,NO,标准DIN6935边界(压底/校正折弯工况); 不可直接套空气折弯
+K07,DIN 6935 标准修正系数表,https://joshua-reinhard.de/bendunfold/en/guide/bend-deduction/,B,标准表,steel,1.5,1.5,DIN6935,90,0.325,3.1220,2.8780,,0.325,NO,R/t=1 -> k=0.650 -> K=k/2=0.325; 与空气折弯相差约0.22mm/弯
+K08,sinbo-machining DIN6935/空气折弯对照,https://sinbo-machining.com/wiki/reference/k-factor-bend-allowance,B,材料工艺对照,DC01 / DX51D+Z,1.5,1.92,12,90,0.35 (DIN) / 0.35-0.43 (air),,,,"DIN6935 K=0.352; 空气折弯0.35~0.43",PARTIAL,解释镀锌板SECC/SGCC常规空气折弯K落在0.40~0.43
+K09,sjt-ic 钣金展开数值指南,https://www.sjt-ic.com/xinwenzhongxin/sheet-metal-flat-pattern-development.html,C,材料工艺表,SPCC 1.5mm,1.5,1.5,未注明,90,0.42,3.35,2.65,,0.42,YES,与本项目当前默认K=0.42完全一致
+K10,cadguide.tools 90度空气折弯扣除表,https://cadguide.tools/toolbox/sheet-metal-bend-deduction-chart,C,经验扣除表,冷轧低碳钢 V=8T,1.5,1.5,V12,90,0.43,3.37,2.63,,0.43,YES,R/t=1 / V=8T 空气折弯
+K11,navinyasa 折弯余量对照表,https://navinyasa.com/bend-allowance-chart-sheet-metal,C,经验K表,steel,1.5,1.5,未注明,90,0.44,3.39,2.61,,0.44,YES,K=0.44时T1.5 R1.5的BA/BD
+K12,pcb-tools 折弯计算器预设表,https://pcb-tools.cn/en/sheet_metal_bending_calculator.php,C,经验K表,SPCC / SECC / 1018,1.5,1.5,约10 (估算),90,0.38,3.2515,2.75,,0.38,YES,偏保守预设; 该页另一处写SPCC 1.5 R1.5 V10 BD=2.62对应K≈0.42
+K13,正纳科技 冲压展开K因子表与U形件算例,https://www.zhengnatech.com/article-detail/BvXm14XW,B,工程算例,SPCC,2.0,2.0,未注明,90,0.38,4.3354,3.6646,外腿30+底平段100+外腿30 -> 展开160.68,0.38,PARTIAL,r/t=1.0 -> K=0.38; 算法与折弯扣除法等价
+K14,2ds.cn SolidWorks钣金车间实测表,https://www.2ds.cn/?p=35762,A,车间三个月实测表,SPCC,1.0,1.0,未注明,90,0.42,2.2305,1.7695,,0.42,PARTIAL,同表SUS304 1.0 R1.0 K=0.48; 5052 1.5 R1.5 K=0.38
+K15,drametal R/T起始K表,https://drametal.com/blog/sheet-metal-k-factor-explained/,C,经验K表,steel,1.5,1.5,未注明,90,0.33,3.1337,2.8663,,0.33,NO,R/T=1.0 查表K=0.33; 同页51.2+51.6-100=2.8试条算例与t=2/R=2自相矛盾已剔除

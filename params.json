@@ -9,6 +9,11 @@
   "thickness": 1.5,
   "bend_radius_inner": 1.5,
   "k_factor": 0.42,
+  "k_factor_range": [0.40, 0.45],
+  "k_factor_calibrated": false,
+  "k_factor_source": "公开实测试弯/展开表交叉校准(空气折弯簇 K01/K02/K09/K10/K11)，工厂首件试弯后须用 samples/k_calibrate.py 回填",
+  "bend_method": "air_bending",
+  "v_die_width": 10.0,
   "flange_width": 17.6,
   "mount_mode": "fixed",
   "hole_center_spacing": 465.1,
@@ -26,5 +31,16 @@
   "material_grade": "SECC",
   "finish": "电解镀锌 + 静电喷粉（按订单要求）",
   "sheet_width": 1250,
-  "sheet_height": 2500
+  "sheet_height": 2500,
+  "front_panel_features": {
+    "display_window": {"enabled": true, "x": -80.0, "y": 0.0, "w": 120.0, "h": 34.0, "r": 3.0, "note": "液晶显示窗，按客户屏体开孔"},
+    "ports": [
+      {"name": "USB-A", "x": 30.0, "y": 0.0, "w": 14.0, "h": 7.0, "r": 0.0},
+      {"name": "RJ45", "x": 58.0, "y": 0.0, "w": 16.0, "h": 14.0, "r": 0.0},
+      {"name": "DB9", "x": 96.0, "y": 0.0, "w": 31.0, "h": 13.0, "r": 1.5}
+    ],
+    "vent_array": {"enabled": true, "x": -182.0, "y": 0.0, "cols": 10, "rows": 4, "hole_d": 4.0, "pitch": 7.0},
+    "handle": {"enabled": true, "x": 155.0, "y": 0.0, "spacing": 40.0, "hole_d": 8.5, "note": "适配 M8 拉手"},
+    "ground_stud": {"enabled": true, "x": 212.0, "y": 0.0, "hole_d": 6.5, "note": "M6 接地螺柱"}
+  }
 }

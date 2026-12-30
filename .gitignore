@@ -3,6 +3,11 @@ __pycache__/
 *.FCStd
 *.FCStd1
 out/
+out_calib/
+out_exe_test/
 .venv/
 venv/
+build/
+dist/
+*.spec
 .DS_Store

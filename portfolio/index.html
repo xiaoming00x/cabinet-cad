@@ -33,9 +33,9 @@ ul{margin:6px 0 0;padding-left:18px;color:var(--muted)}li{margin-bottom:6px}
 <h1>19 英寸插箱参数化 CAD 工具链</h1>
 <p class="sub">面向中小仪器仪表 / 通信 / 工控机箱厂 · 从参数表到可制造文件的一条链 · 个人独立作品</p>
 <div class="grid">
-<div class="card"><div class="metric">17 <small>条</small></div><div class="label">可执行标准与 DFM 规则</div></div>
+<div class="card"><div class="metric">23 <small>条</small></div><div class="label">可执行标准与 DFM 规则</div></div>
 <div class="card"><div class="metric">1U–6U</div><div class="label">全系列参数化覆盖</div></div>
-<div class="card"><div class="metric">7 <small>类</small></div><div class="label">STEP / DXF / PDF / BOM / 校验输出</div></div>
+<div class="card"><div class="metric">47 <small>处</small></div><div class="label">参数化前面板开孔</div></div>
 <div class="card"><div class="metric ok">0 ERROR</div><div class="label">标准参数集规则校验结果</div></div>
 </div>
 
@@ -47,47 +47,55 @@ ul{margin:6px 0 0;padding-left:18px;color:var(--muted)}li{margin-bottom:6px}
 <span class="node">STEP 3D</span><span class="arw">→</span>
 <span class="node">1:1 展开 DXF</span><span class="arw">→</span>
 <span class="node">A3 工程图 PDF</span><span class="arw">→</span>
-<span class="node">BOM + 15 条 DFM 校验</span>
+<span class="node">BOM + 23 条 DFM 校验</span>
 </div>
 
 <h2>国标 A3 工程图（1:2，由 DXF 直接渲染）</h2>
+<div class="two">
+<div>
 <img src="drawing_preview.png" alt="19英寸2U插箱U型主体A3展开工程图">
-<p class="sub" style="margin-top:8px">含 GB/T 14689 图框、GB/T 10609.1 标题栏、折弯参数表（BA / BD）、折弯方向与标注、GB/T 1804-m 与 GB/T 1184-K 未注公差、安装孔非累积基准 ±0.4 mm 说明。</p>
+<p class="sub" style="margin-top:8px">U 型主体：GB/T 14689 图框、GB/T 10609.1 标题栏、折弯参数表（BA / BD）、折弯方向与标注、GB/T 1804-m / 1184-K 未注公差。</p>
+</div>
+<div>
+<img src="front_panel_preview.png" alt="19英寸2U前面板A3工程图">
+<p class="sub" style="margin-top:8px">前面板：安装孔中心距 465.1 ±0.4 非累积、显示窗、USB-A / RJ45 / DB9、通风孔阵、拉手孔与 M6 接地孔。</p>
+</div>
+</div>
 
 <h2>1U–6U 全系列扫描（1250×2500 标准板幅）</h2>
 <table>
 <tr><th>规格</th><th>面板高 (mm)</th><th>展开宽 (mm)</th><th>单张板下料</th><th>ERROR</th><th>WARN</th></tr>
-<tr><td>1U</td><td>43.65</td><td>529.39</td><td class="ok">YES</td><td>0</td><td>0</td></tr>
-<tr><td>2U（默认）</td><td>88.10</td><td>618.29</td><td class="ok">YES</td><td>0</td><td>0</td></tr>
-<tr><td>3U</td><td>132.55</td><td>707.19</td><td class="ok">YES</td><td>0</td><td>0</td></tr>
-<tr><td>4U</td><td>177.00</td><td>796.09</td><td class="ok">YES</td><td>0</td><td>0</td></tr>
-<tr><td>5U</td><td>221.45</td><td>884.99</td><td class="ok">YES</td><td>0</td><td>0</td></tr>
-<tr><td>6U</td><td>265.90</td><td>973.89</td><td class="ok">YES</td><td>0</td><td>0</td></tr>
+<tr><td>1U</td><td>43.65</td><td>529.39</td><td class="ok">YES</td><td>0</td><td class="warn">1*</td></tr>
+<tr><td>2U（默认）</td><td>88.10</td><td>618.29</td><td class="ok">YES</td><td>0</td><td class="warn">1*</td></tr>
+<tr><td>3U</td><td>132.55</td><td>707.19</td><td class="ok">YES</td><td>0</td><td class="warn">1*</td></tr>
+<tr><td>4U</td><td>177.00</td><td>796.09</td><td class="ok">YES</td><td>0</td><td class="warn">1*</td></tr>
+<tr><td>5U</td><td>221.45</td><td>884.99</td><td class="ok">YES</td><td>0</td><td class="warn">1*</td></tr>
+<tr><td>6U</td><td>265.90</td><td>973.89</td><td class="ok">YES</td><td>0</td><td class="warn">1*</td></tr>
 </table>
+<p class="sub">* 唯一 WARN 为 R19「工厂试弯未标定」：K=0.42 来自 15 条公开实测/展开图交叉校准，投产前须用随机试弯条回填该厂实测值。</p>
 
 <div class="two">
 <div>
-<h2>规则库覆盖（rules.py，17 条）</h2>
+<h2>规则库覆盖（rules.py，23 条）</h2>
 <ul>
 <li><span class="tag">标准</span>482.6mm 基准宽、44.45mm U 节距、465.1mm 孔距 ±0.4 非累积、每 U 三孔制</li>
-<li><span class="tag">折弯</span>内 R 按材质分级（SECC ≥1.0t / 铝 ≥1.5t）、最小翻边 ≥4t、BA/BD 展开自洽</li>
+<li><span class="tag">折弯</span>内 R 按材质分级、最小翻边 ≥4t、BA/BD 自洽、K 与工艺/V 槽匹配、试弯标定状态</li>
 <li><span class="tag">冲裁</span>孔边距 ≥2t、孔至折弯切线 ≥2t、孔桥 ≥max(2t,3mm)、最小冲孔径</li>
-<li><span class="tag">下料</span>标准板幅适配与拼板提示</li>
-<li><span class="tag">机柜</span>滑轨/固定安装主体宽度包络（444.5 / 447.68 mm）、M6 腰形槽 7×11 兼容</li>
+<li><span class="tag">前面板</span>开孔距板边 ≥2t、避开安装孔安全区、开孔间孔桥、功能覆盖</li>
+<li><span class="tag">下料/机柜</span>标准板幅适配、滑轨/固定安装宽度包络（444.5 / 447.68 mm）、M6 腰形槽 7×11</li>
 </ul>
-<p class="sub">每条规则带 severity、标准出处与修复建议；已用 4 类故意缺陷验证拦截有效。</p>
+<p class="sub">每条规则带 severity、标准出处与修复建议；已用 9 类故意缺陷验证拦截有效。</p>
 </div>
 <div>
-<h2>交付物与运行</h2>
+<h2>交付物与一键运行</h2>
 <ul>
 <li><code>u_channel.step</code> / <code>front_panel.step</code> / <code>assembly.step</code>（等厚折弯截面，实体有效）</li>
-<li><code>u_channel_flat.dxf</code>（1:1 下料，CUT / BEND 图层）</li>
-<li><code>u_channel_drawing.dxf</code> / <code>.pdf</code>（A3 1:2 工程图）</li>
-<li><code>bom.csv</code> / <code>validation.json</code></li>
-<li><code>CabinetGen.FCMacro</code>（FreeCAD 宏）、<code>zw3d_plugin/CabinetGen.cpp</code>（中望 3D 插件入口）</li>
+<li><code>u_channel_flat.dxf</code> + <code>front_panel_flat.dxf</code>（1:1 下料）</li>
+<li><code>u_channel_drawing.pdf</code> + <code>front_panel_drawing.pdf</code>（A3 1:2）</li>
+<li><code>bom.csv</code> / <code>validation.json</code> / <code>samples/k_calibrate.py</code>（试弯标定）</li>
+<li><code>installer/install.bat</code> + <code>run.bat</code> + <code>CabinetGen.exe</code> 一键包</li>
 </ul>
-<pre>pip install -r requirements.txt
-python generator.py --params params.json --out out</pre>
+<pre>双击 installer/install.bat  →  改 params.json  →  双击 installer/run.bat</pre>
 </div>
 </div>
 

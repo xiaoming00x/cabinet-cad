@@ -15,14 +15,23 @@ import argparse
 import csv
 import json
 import math
+import os
+import sys
 from pathlib import Path
+
+# PyInstaller 冻结环境中 ezdxf 的 Cython 扩展会与 numpy 发生重复加载冲突，
+# 强制走纯 Python 后端（性能影响可忽略，输出几何完全一致）。
+if getattr(sys, "frozen", False):
+    os.environ["EZDXF_DISABLE_C_EXT"] = "1"
 
 import cadquery as cq
 import ezdxf
 from cadquery import exporters
 
 from rules import derived, evaluate, series_sweep
-from drawing import build_drawing_dxf
+from drawing import build_drawing_dxf, build_front_panel_drawing_dxf
+from front_panel import (features as front_features, cut_panel,
+                         export_front_flat_dxf, feature_area, mount_hole_centers)
 
 SQRT2_2 = math.sqrt(2.0) / 2.0
 
@@ -95,27 +104,23 @@ def build_u_channel(p):
     return wp, len(ys) * len(zs) * 2
 
 
-def build_front_panel(p):
-    """Front panel with 3-hole-per-U mounting pattern (IEC 60297 family)."""
+def build_front_panel(p, feats=None):
+    """Front panel with 3-hole-per-U mounts + parameter-driven cutouts."""
     pw = p["panel_width"]
     ph = p["rack_u"] * p["u_pitch"] - p["panel_clearance"]
     t = p["thickness"]
     panel = cq.Workplane("XY").box(pw, ph, t).translate((0, ph / 2.0, t / 2.0))
 
-    half = p["hole_center_spacing"] / 2.0
-    offsets = p["u_hole_offsets"]
-    holes = []
-    for u in range(p["rack_u"]):
-        for off in offsets:
-            y = u * p["u_pitch"] + off + p["panel_clearance"] / 2.0
-            for x in (-half, half):
-                holes.append((x, y))
-    wp = panel.faces(">Z").workplane().pushPoints(holes)
+    holes = mount_hole_centers(p)
+    wp = panel.faces(">Z").workplane().pushPoints([(x, ph / 2.0 + y) for x, y in holes])
     if p.get("mount_hole_style", "round") == "slot":
         panel = wp.slot2D(p["slot_length"], p["slot_width"], angle=90).cutThruAll()
     else:
         panel = wp.hole(p["mount_hole_d"])
-    return panel, holes
+    if feats is None:
+        feats = front_features(p)
+    panel = cut_panel(panel, p, feats)
+    return panel, holes, feats
 
 
 def build_rear_cover(p):
@@ -141,6 +146,7 @@ def export_flat_dxf(p, path, vent_holes):
     H = p["rack_u"] * p["u_pitch"] - p["panel_clearance"]
     D = p["depth"]
     BA = bend_allowance(p)
+    BD = 2 * R - BA
     side_flat = H - R
     bottom_flat = W - 2 * R
     total_w = 2 * side_flat + bottom_flat + 2 * BA
@@ -184,10 +190,12 @@ def export_flat_dxf(p, path, vent_holes):
             msp.add_circle((z, side_flat - dist_from_top), rad, dxfattribs={"layer": "CUT"})
             msp.add_circle((z, total_w - side_flat + dist_from_top), rad, dxfattribs={"layer": "CUT"})
 
+    calib = "CALIBRATED" if p.get("k_factor_calibrated", False) else "UNVERIFIED (PUBLIC DATA)"
     notes = [
         f"PART: {p['part_name']}  U-CHANNEL FLAT PATTERN",
-        f"MATERIAL: {p['material']}  t={t}mm  innerR={r}mm  K={p['k_factor']}",
-        f"BA(90deg)={BA:.3f}mm  SIDE={side_flat:.3f}  BOTTOM={bottom_flat:.3f}  TOTAL={total_w:.3f}mm",
+        f"MATERIAL: {p['material']}  t={t}mm  innerR={r}mm  K={p['k_factor']}  [{calib}]",
+        f"METHOD: {p.get('bend_method','air_bending')}  V-die={p.get('v_die_width',10):g}mm",
+        f"BA(90deg)={BA:.3f}mm  BD(90deg)={BD:.3f}mm  SIDE={side_flat:.3f}  BOTTOM={bottom_flat:.3f}  TOTAL={total_w:.3f}mm",
         f"STANDARD: {p['standard']}  (verify hole pattern against official drawing)",
         "RED DASHED = BEND LINE",
     ]
@@ -196,11 +204,16 @@ def export_flat_dxf(p, path, vent_holes):
             (5.0, -8.0 - i * 5.0)
         )
     doc.saveas(path)
-    return {"ba_90deg": BA, "side_flat": side_flat, "bottom_flat": bottom_flat,
+    return {"ba_90deg": round(BA, 4), "bd_90deg": round(BD, 4),
+            "k_factor": p["k_factor"],
+            "k_factor_calibrated": bool(p.get("k_factor_calibrated", False)),
+            "bend_method": p.get("bend_method", "air_bending"),
+            "v_die_width": p.get("v_die_width", 10.0),
+            "side_flat": side_flat, "bottom_flat": bottom_flat,
             "unfolded_width": total_w, "vent_holes_projected": vent_holes}
 
 
-def export_bom(p, path, mount_holes, vent_holes):
+def export_bom(p, path, mount_holes, vent_holes, feats=None):
     rho = p["density_kg_per_mm3"]
     W = p["panel_width"] - 2 * p["flange_width"]
     H = p["rack_u"] * p["u_pitch"] - p["panel_clearance"]
@@ -210,12 +223,16 @@ def export_bom(p, path, mount_holes, vent_holes):
     BA = bend_allowance(p)
     flat_area = p["depth"] * (2 * (H - R) + (W - 2 * R) + 2 * BA)
     flat_area -= vent_holes * math.pi * (p["vent_hole_d"] / 2.0) ** 2
-    panel_area = p["panel_width"] * H - len(mount_holes) * math.pi * (p["mount_hole_d"] / 2.0) ** 2
+    mount_area = (len(mount_holes) * (p["slot_width"] * (p["slot_length"] - p["slot_width"])
+                   + math.pi * (p["slot_width"] / 2.0) ** 2)
+                  if p.get("mount_hole_style") == "slot"
+                  else len(mount_holes) * math.pi * (p["mount_hole_d"] / 2.0) ** 2)
+    panel_area = p["panel_width"] * H - mount_area - feature_area(feats or [])
     cover_area = (W - 2 * t) * (H - t)
     rows = [
         ["01", "U型机箱主体", p["material"], f"t={t} 展开{flat_area/ max(p['depth'],1):.1f}x{p['depth']:.1f}", 1,
          round(flat_area * t * rho, 4)],
-        ["02", "前面板", p["material"], f"{p['panel_width']}x{H:.2f}xt{t}", 1,
+        ["02", "前面板", p["material"], f"{p['panel_width']}x{H:.2f}xt{t}，含{len(feats or [])}处开孔", 1,
          round(panel_area * t * rho, 4)],
         ["03", "后盖板", p["material"], f"{W-2*t:.1f}x{H-t:.2f}xt{t}", 1,
          round(cover_area * t * rho, 4)],
@@ -223,6 +240,14 @@ def export_bom(p, path, mount_holes, vent_holes):
          (f"适配 {p['slot_width']:g}×{p['slot_length']:g} 腰形槽" if p.get("mount_hole_style") == "slot"
           else f"适配 φ{p['mount_hole_d']:g} 安装孔"), len(mount_holes), 0.002],
     ]
+    cfg = p.get("front_panel_features", {})
+    if cfg.get("handle", {}).get("enabled", False):
+        rows.append(["05", "前面板拉手", "铝合金/不锈钢",
+                     f"孔距 {cfg['handle']['spacing']:g}，安装孔 φ{cfg['handle']['hole_d']:g}",
+                     1, 0.045])
+    if cfg.get("ground_stud", {}).get("enabled", False):
+        rows.append(["06", "接地螺柱组件", "黄铜镀锡 + 星形垫圈",
+                     f"M6，安装孔 φ{cfg['ground_stud']['hole_d']:g}", 1, 0.008])
     with open(path, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(["序号", "名称", "材料", "规格(mm)", "数量", "单重(kg)"])
@@ -231,9 +256,11 @@ def export_bom(p, path, mount_holes, vent_holes):
 
 
 def main():
+    base_dir = (Path(sys.executable).parent if getattr(sys, "frozen", False)
+                else Path(__file__).resolve().parent)
     ap = argparse.ArgumentParser(description="19-inch subrack parametric generator")
-    ap.add_argument("--params", default="params.json")
-    ap.add_argument("--out", default="out")
+    ap.add_argument("--params", default=str(base_dir / "params.json"))
+    ap.add_argument("--out", default=str(base_dir / "out"))
     args = ap.parse_args()
 
     p = load_params(args.params)
@@ -241,7 +268,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
 
     body, vent_holes = build_u_channel(p)
-    panel, mount_holes = build_front_panel(p)
+    feats = front_features(p)
+    panel, mount_holes, feats = build_front_panel(p, feats)
     cover = build_rear_cover(p)
     assembly = cq.Workplane(obj=body.val()).union(panel).union(cover)
 
@@ -249,20 +277,28 @@ def main():
     exporters.export(panel, str(out / "front_panel.step"))
     exporters.export(assembly, str(out / "assembly.step"))
     flat = export_flat_dxf(p, out / "u_channel_flat.dxf", vent_holes)
-    mass = export_bom(p, out / "bom.csv", mount_holes, vent_holes)
+    front_flat = export_front_flat_dxf(p, feats, out / "front_panel_flat.dxf")
+    mass = export_bom(p, out / "bom.csv", mount_holes, vent_holes, feats)
     drawing = build_drawing_dxf(p, out / "u_channel_drawing.dxf",
                                 out / "u_channel_drawing.pdf")
+    front_drawing = build_front_panel_drawing_dxf(
+        p, feats, out / "front_panel_drawing.dxf", out / "front_panel_drawing.pdf"
+    )
 
     rules_result = evaluate(p, vent_holes=vent_holes,
-                            mount_holes=len(mount_holes), mass_kg=mass)
+                            mount_holes=len(mount_holes), mass_kg=mass,
+                            front_features=feats)
     report = {
         "part_name": p["part_name"],
         "standard": p["standard"],
         "mount_holes": len(mount_holes),
         "vent_holes": vent_holes,
+        "front_cutouts": len(feats),
         "geometry": derived(p),
         "flat_pattern": flat,
+        "front_panel_flat": front_flat,
         "engineering_drawing": drawing,
+        "front_panel_drawing": front_drawing,
         "estimated_mass_kg": mass,
         "rules": rules_result,
         "summary": {

@@ -194,3 +194,97 @@ def build_drawing_dxf(p, dxf_path, pdf_path=None):
               dpi=200, size_inches=(A3_W / 25.4, A3_H / 25.4))
     return {"bend_lines": 2, "vent_holes": len(ys) * len(zs) * 2,
             "scale": "1:2", "sheet": "A3", "bd": BD}
+
+
+def build_front_panel_drawing_dxf(p, feats, dxf_path, pdf_path=None):
+    """GB/T 14689-2008 A3 1:2 front-panel engineering drawing."""
+    from front_panel import mount_hole_centers, _dxf_rounded_rect, _dxf_circle
+    pw = p["panel_width"]
+    ph = p["rack_u"] * p["u_pitch"] - p["panel_clearance"]
+    t = p["thickness"]
+    doc = _new_doc()
+    msp = doc.modelspace()
+    _rect(msp, 0, 0, A3_W, A3_H, "FRAME")
+    _rect(msp, 25, 5, 415, 292, "FRAME")
+    _text(msp, "GB/T 14689-2008  A3  前面板工程图  比例 1:2  单位 mm", 30, 288, 3.0, "TEXT")
+
+    ox, oy = 55.0, 175.0
+    cx, cy = ox + pw * SCALE / 2.0, oy + ph * SCALE / 2.0
+    _rect(msp, ox, oy, ox + pw * SCALE, oy + ph * SCALE, "CUT")
+    for x, y in mount_hole_centers(p):
+        xx, yy = cx + x * SCALE, cy + y * SCALE
+        if p.get("mount_hole_style") == "slot":
+            _dxf_rounded_rect(msp, xx, yy, p["slot_width"] * SCALE,
+                              p["slot_length"] * SCALE, p["slot_width"] / 2.0 * SCALE)
+        else:
+            _dxf_circle(msp, xx, yy, p["mount_hole_d"] * SCALE)
+    for f in feats:
+        xx, yy = cx + f["x"] * SCALE, cy + f["y"] * SCALE
+        if f["kind"] == "circle":
+            _dxf_circle(msp, xx, yy, f["d"] * SCALE)
+        else:
+            _dxf_rounded_rect(msp, xx, yy, f["w"] * SCALE, f["h"] * SCALE,
+                              f.get("r", 0.0) * SCALE)
+
+    _dim_h(msp, ox, ox + pw * SCALE, oy - 14, f"面板宽 {pw:.2f}", oy)
+    _dim_v(msp, oy, oy + ph * SCALE, ox - 12, f"高 {ph:.2f}", ox)
+    half = p["hole_center_spacing"] / 2.0 * SCALE
+    _dim_h(msp, cx - half, cx + half, oy + ph * SCALE + 18,
+           f"安装孔中心距 {p['hole_center_spacing']:.2f} ±{p.get('hole_center_tol',0.4):g}",
+           oy + ph * SCALE + 2)
+
+    # Feature callouts
+    cfg = p.get("front_panel_features", {})
+    disp = cfg.get("display_window", {})
+    if disp.get("enabled"):
+        _text(msp, f"显示窗 {disp['w']:g}×{disp['h']:g} R{disp.get('r',0):g}",
+              cx + disp["x"] * SCALE, oy + ph * SCALE + 7, 2.4, "DIM", "CENTER")
+    for pt in cfg.get("ports", []):
+        _text(msp, pt.get("name", "PORT"),
+              cx + pt["x"] * SCALE, cy + (pt["y"] + pt["h"] / 2.0) * SCALE + 3,
+              2.2, "DIM", "CENTER")
+    if cfg.get("handle", {}).get("enabled"):
+        h = cfg["handle"]
+        _text(msp, f"拉手 {h['spacing']:g}/φ{h['hole_d']:g}",
+              cx + h["x"] * SCALE, oy + ph * SCALE + 7, 2.3, "DIM", "CENTER")
+    if cfg.get("ground_stud", {}).get("enabled"):
+        g = cfg["ground_stud"]
+        _text(msp, f"接地 M6 / φ{g['hole_d']:g}",
+              cx + g["x"] * SCALE, oy + ph * SCALE + 7, 2.3, "DIM", "CENTER")
+
+    notes = [
+        "技术要求：",
+        "1. 未注线性尺寸公差 GB/T 1804-m；未注形位公差 GB/T 1184-K。",
+        f"2. 安装孔 {len(mount_hole_centers(p))}×"
+        + (f"{p['slot_width']:g}×{p['slot_length']:g} 腰形槽" if p.get("mount_hole_style") == "slot"
+           else f"φ{p['mount_hole_d']:g} 通孔")
+        + f"，按 {p['standard']} 非累积基准标注。",
+        "3. 显示窗、接口孔、通风孔阵、拉手孔、接地孔按 params.json 参数生成，可按客户图纸替换。",
+        f"4. 板厚 t={t:g} mm；全部冲裁边缘去毛刺、锐边倒钝；喷粉前遮蔽接地接触面。",
+        "5. 数控下料请使用 1:1 的 front_panel_flat.dxf；本图仅作检验与标注。",
+    ]
+    for i, s in enumerate(notes):
+        _text(msp, s, 30, 140 - i * 7.0, 2.4, "TEXT")
+
+    x0, y0, x1, y1 = 235, 5, 415, 61
+    _rect(msp, x0, y0, x1, y1, "TABLE")
+    for yy in (y0 + 14, y0 + 28, y0 + 42):
+        _line(msp, (x0, yy), (x1, yy), "TABLE")
+    for xx in (x0 + 60, x0 + 120):
+        _line(msp, (xx, y0), (xx, y1), "TABLE")
+    _text(msp, f"零件名称  {p['part_name']} 前面板", x0 + 3, y0 + 47, 3.0, "TEXT")
+    _text(msp, f"材料  {p['material']} ({p.get('material_grade', 'SECC')})", x0 + 3, y0 + 33, 2.6, "TEXT")
+    _text(msp, f"板厚  t={t:g} mm", x0 + 63, y0 + 33, 2.6, "TEXT")
+    _text(msp, "比例  1:2", x0 + 123, y0 + 33, 2.6, "TEXT")
+    _text(msp, f"图号  {p['part_name']}-02", x0 + 3, y0 + 19, 2.6, "TEXT")
+    _text(msp, f"开孔  {len(feats)} 处", x0 + 63, y0 + 19, 2.6, "TEXT")
+    _text(msp, "单位  mm", x0 + 123, y0 + 19, 2.6, "TEXT")
+    _text(msp, "未注公差 GB/T 1804-m / GB/T 1184-K", x0 + 3, y0 + 5, 2.4, "TEXT")
+    _text(msp, "幅面 A3", x0 + 123, y0 + 5, 2.4, "TEXT")
+
+    Path(dxf_path).parent.mkdir(parents=True, exist_ok=True)
+    doc.saveas(dxf_path)
+    if pdf_path:
+        qsave(doc.modelspace(), pdf_path, bg="#FFFFFF", fg="#000000",
+              dpi=200, size_inches=(A3_W / 25.4, A3_H / 25.4))
+    return {"cutouts": len(feats), "scale": "1:2", "sheet": "A3"}
